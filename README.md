@@ -106,3 +106,4 @@ Kolonne-muligheder:
 - `value(row)`: henter værdien til sortering. Standard er `row[key]`.
 - `format(value, row)`: returnerer teksten i cellen.
 - `sortable`: sæt til `false` for at slå sortering fra. Standard er `true`.
+- Test
