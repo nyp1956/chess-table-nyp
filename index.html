@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>chess-table-nyp – demo</title>
+  </head>
+  <body>
+    <main class="demo">
+      <h1>chess-table-nyp</h1>
+      <p class="demo__status" id="status" aria-live="polite">Klik på en række for at se den her.</p>
+
+      <section aria-labelledby="games-heading">
+        <h2 id="games-heading">Partier</h2>
+        <div id="games-table"></div>
+      </section>
+
+      <section aria-labelledby="events-heading">
+        <h2 id="events-heading">Begivenheder</h2>
+        <div id="events-table"></div>
+      </section>
+
+      <section aria-labelledby="players-heading">
+        <h2 id="players-heading">Spillere</h2>
+        <div id="players-table"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/demo.js"></script>
+  </body>
+</html>

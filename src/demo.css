@@ -1,0 +1,26 @@
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #17211f;
+  background: linear-gradient(135deg, #f5f0ec 0%, #e8e5dc 100%);
+}
+
+.demo {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.demo section + section {
+  margin-top: 32px;
+}
+
+.demo h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+
+.demo__status {
+  min-height: 1.5em;
+  color: #68716d;
+}

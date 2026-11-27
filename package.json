@@ -1,0 +1,21 @@
+{
+  "name": "chess-table-nyp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Objektorienteret tabel i JavaScript med sortering, til partier, begivenheder og spillere",
+  "exports": {
+    ".": "./src/index.js",
+    "./table.css": "./src/table.css",
+    "./src/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}

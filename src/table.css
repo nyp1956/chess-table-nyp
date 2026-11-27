@@ -1,0 +1,86 @@
+.chess-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  color: #17211f;
+  background: #f4f1e9;
+}
+
+.chess-table th,
+.chess-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(23, 33, 31, 0.16);
+}
+
+.chess-table thead th {
+  position: sticky;
+  top: 0;
+  font-weight: 700;
+  background: #e8e5dc;
+}
+
+.chess-table th button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.chess-table th button:focus-visible {
+  outline: 2px solid #9a5a20;
+  outline-offset: 2px;
+}
+
+.chess-table th[aria-sort="ascending"] button::after { content: ' \25B2'; }
+.chess-table th[aria-sort="descending"] button::after { content: ' \25BC'; }
+
+.chess-table tbody tr:nth-child(even) {
+  background: rgba(23, 33, 31, 0.03);
+}
+
+.chess-table tr.is-clickable {
+  cursor: pointer;
+}
+
+.chess-table tr.is-clickable:hover,
+.chess-table tr.is-clickable:focus-visible {
+  background: rgba(154, 90, 32, 0.12);
+  outline: none;
+}
+
+.chess-table__caption {
+  padding: 8px 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.chess-table-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.chess-table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.chess-table-footer {
+  flex: none;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  color: #68716d;
+  background: #e8e5dc;
+  border-top: 1px solid rgba(23, 33, 31, 0.16);
+}
+
+.chess-table__empty td {
+  color: #68716d;
+  text-align: center;
+}
