@@ -90,6 +90,8 @@ Med `onSearch` vises footeren `12 af 200 vises`, når `total` er sat, og ellers 
 
 Søgefeltets bredde er højst 400px som standard. Med `searchMaxWidth` kan man ændre det, fx `searchMaxWidth: 600` (pixels) eller `searchMaxWidth: '50%'`.
 
+Med `onSearch` kaldes callbacket først, når brugeren har holdt op med at skrive i 400 ms. Det kan ændres med `searchDelay`, fx `searchDelay: 600`, hvis serveren er langsom eller der skal gå længere tid, før søgningen sendes.
+
 ### Sprog
 
 Med `locale` vælger man sproget for kolonneoverskrifter, tomme tabeller og footeren. Understøttede værdier er `'da'` og `'en'`:

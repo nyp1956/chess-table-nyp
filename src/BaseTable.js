@@ -3,7 +3,7 @@ import { cellText, filterRows } from './searchRows.js';
 import { resolveLocale, translate } from './i18n.js';
 import './table.css';
 
-const SEARCH_DELAY_MS = 250;
+const DEFAULT_SEARCH_DELAY_MS = 400;
 
 function normalizeColumn(column) {
   if (!column || typeof column.key !== 'string' || typeof column.label !== 'string') {
@@ -36,6 +36,7 @@ export default class BaseTable {
   #onSearch;
   #searchable;
   #searchMaxWidth;
+  #searchDelay;
   #query = '';
   #results = null;
   #searchToken = 0;
@@ -60,6 +61,7 @@ export default class BaseTable {
     this.#onSearch = options.onSearch ?? null;
     this.#searchable = options.searchable === true;
     this.#searchMaxWidth = options.searchMaxWidth ?? null;
+    this.#searchDelay = options.searchDelay ?? DEFAULT_SEARCH_DELAY_MS;
 
     this.element = document.createElement('table');
     this.element.className = 'chess-table';
@@ -189,7 +191,7 @@ export default class BaseTable {
     this.#searchToken++;
     clearTimeout(this.#searchTimer);
     if (this.#onSearch && this.#isFiltering()) {
-      this.#searchTimer = setTimeout(() => this.#runSearch(), SEARCH_DELAY_MS);
+      this.#searchTimer = setTimeout(() => this.#runSearch(), this.#searchDelay);
     }
     this.#renderBody();
   }
