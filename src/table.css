@@ -52,10 +52,13 @@
 }
 
 .chess-table__caption {
+  flex: none;
   padding: 8px 10px;
   font-size: 1.1rem;
   font-weight: 700;
   text-align: left;
+  color: #17211f;
+  background: #f4f1e9;
 }
 
 .chess-table-root {
@@ -63,6 +66,29 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
+}
+
+.chess-table__search {
+  flex: none;
+  padding: 8px 10px;
+  background: #f4f1e9;
+}
+
+.chess-table__search-input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  padding: 6px 10px;
+  font: inherit;
+  color: #17211f;
+  background: #fff;
+  border: 1px solid rgba(23, 33, 31, 0.3);
+  border-radius: 4px;
+}
+
+.chess-table__search-input:focus-visible {
+  outline: 2px solid #9a5a20;
+  outline-offset: 1px;
 }
 
 .chess-table-scroll {

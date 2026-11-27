@@ -29,6 +29,7 @@ function showRow(label, row) {
 
 new GamesTable(document.querySelector('#games-table'), {
   rows: games,
+  searchable: true,
   onRowClick: (row) => showRow('Parti', row),
 });
 

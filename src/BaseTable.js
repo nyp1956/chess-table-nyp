@@ -1,6 +1,9 @@
 import { sortRows } from './sortRows.js';
+import { cellText, filterRows } from './searchRows.js';
 import { resolveLocale, translate } from './i18n.js';
 import './table.css';
+
+const SEARCH_DELAY_MS = 250;
 
 function normalizeColumn(column) {
   if (!column || typeof column.key !== 'string' || typeof column.label !== 'string') {
@@ -26,9 +29,17 @@ export default class BaseTable {
   #tbody;
   #root;
   #scroller;
+  #caption;
   #footer;
   #total;
   #onLoadMore;
+  #onSearch;
+  #searchable;
+  #searchMaxWidth;
+  #query = '';
+  #results = null;
+  #searchToken = 0;
+  #searchTimer = null;
   #loading = false;
   #exhausted = false;
 
@@ -46,14 +57,18 @@ export default class BaseTable {
     this.#emptyText = options.emptyText ?? translate(this.#locale, 'table.empty');
     this.#total = options.total ?? null;
     this.#onLoadMore = options.onLoadMore ?? null;
+    this.#onSearch = options.onSearch ?? null;
+    this.#searchable = options.searchable === true;
+    this.#searchMaxWidth = options.searchMaxWidth ?? null;
 
     this.element = document.createElement('table');
     this.element.className = 'chess-table';
     if (options.caption) {
-      const caption = document.createElement('caption');
-      caption.className = 'chess-table__caption';
-      caption.textContent = options.caption;
-      this.element.append(caption);
+      // Ligger uden for scrolleren, så overskriften bliver stående øverst.
+      this.#caption = document.createElement('div');
+      this.#caption.className = 'chess-table__caption';
+      this.#caption.textContent = options.caption;
+      this.element.setAttribute('aria-label', options.caption);
     }
     this.element.append(this.#createHead(), this.#createBody());
 
@@ -67,7 +82,8 @@ export default class BaseTable {
 
     this.#root = document.createElement('div');
     this.#root.className = 'chess-table-root';
-    this.#root.append(this.#scroller, this.#footer);
+    const search = this.#searchable ? this.#createSearch() : null;
+    this.#root.append(...[this.#caption, search, this.#scroller, this.#footer].filter(Boolean));
     container.append(this.#root);
     this.#renderBody();
   }
@@ -110,6 +126,7 @@ export default class BaseTable {
   }
 
   destroy() {
+    clearTimeout(this.#searchTimer);
     this.#root.remove();
   }
 
@@ -142,6 +159,50 @@ export default class BaseTable {
     return this.#tbody;
   }
 
+  #createSearch() {
+    const bar = document.createElement('div');
+    bar.className = 'chess-table__search';
+
+    const label = translate(this.#locale, 'table.search');
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.className = 'chess-table__search-input';
+    if (this.#searchMaxWidth != null) {
+      input.style.maxWidth = typeof this.#searchMaxWidth === 'number' ? `${this.#searchMaxWidth}px` : this.#searchMaxWidth;
+    }
+    input.placeholder = label;
+    input.setAttribute('aria-label', label);
+    input.addEventListener('input', () => this.#handleQuery(input.value));
+
+    bar.append(input);
+    return bar;
+  }
+
+  #isFiltering() {
+    return this.#query.trim() !== '';
+  }
+
+  // Viser straks de lokale rækker. Med onSearch erstattes de af resultatet, når det kommer.
+  #handleQuery(value) {
+    this.#query = value;
+    this.#results = null;
+    this.#searchToken++;
+    clearTimeout(this.#searchTimer);
+    if (this.#onSearch && this.#isFiltering()) {
+      this.#searchTimer = setTimeout(() => this.#runSearch(), SEARCH_DELAY_MS);
+    }
+    this.#renderBody();
+  }
+
+  async #runSearch() {
+    const token = this.#searchToken;
+    const found = await this.#onSearch(this.#query.trim());
+    // Et nyere søgning eller en ændret søgning gør dette resultat forældet.
+    if (token !== this.#searchToken) return;
+    this.#results = [...(found ?? [])];
+    this.#renderBody();
+  }
+
   #updateHeaders() {
     for (const [key, th] of this.#headerCells) {
       if (key === this.#sort.key) {
@@ -153,23 +214,41 @@ export default class BaseTable {
   }
 
   #renderBody() {
-    this.#renderRows();
-    this.#renderFooter();
+    const rows = this.#visibleRows();
+    this.#renderRows(rows);
+    this.#renderFooter(rows.length);
     void this.#maybeLoadMore();
   }
 
-  #renderFooter() {
-    const showFooter = this.#total !== null || this.#onLoadMore !== null;
+  #visibleRows() {
+    const matching = this.#results ?? filterRows(this.#rows, this.#columns, this.#query);
+    const column = this.#columns.find((item) => item.key === this.#sort.key);
+    return column
+      ? sortRows(matching, column.value, this.#sort.direction)
+      : matching;
+  }
+
+  #renderFooter(shown) {
+    const showFooter = this.#total !== null || this.#onLoadMore !== null || this.#searchable;
     this.#footer.hidden = !showFooter;
     const loaded = this.#rows.length;
-    this.#footer.textContent = this.#total === null
-      ? translate(this.#locale, 'table.footer.loaded', { loaded })
-      : translate(this.#locale, 'table.footer.total', { loaded, total: this.#total });
+    if (this.#isFiltering() && this.#results !== null) {
+      this.#footer.textContent = this.#total === null
+        ? translate(this.#locale, 'table.footer.found', { shown })
+        : translate(this.#locale, 'table.footer.matches', { shown, loaded: this.#total });
+    } else if (this.#isFiltering()) {
+      this.#footer.textContent = translate(this.#locale, 'table.footer.matches', { shown, loaded });
+    } else {
+      this.#footer.textContent = this.#total === null
+        ? translate(this.#locale, 'table.footer.loaded', { loaded })
+        : translate(this.#locale, 'table.footer.total', { loaded, total: this.#total });
+    }
   }
 
   async #maybeLoadMore() {
     const hasMore = !this.#exhausted && (this.#total === null || this.#rows.length < this.#total);
-    if (!this.#onLoadMore || this.#loading || !hasMore) return;
+    // Søgeresultater fra onSearch vises i stedet for de hentede rækker, så de skal ikke hentes mere.
+    if (!this.#onLoadMore || this.#loading || !hasMore || this.#results !== null) return;
 
     // A hidden table has no height, so wait until it is shown and scrolled.
     const { scrollTop, clientHeight, scrollHeight } = this.#scroller;
@@ -189,12 +268,7 @@ export default class BaseTable {
     this.#renderBody();
   }
 
-  #renderRows() {
-    const column = this.#columns.find((item) => item.key === this.#sort.key);
-    const rows = column
-      ? sortRows(this.#rows, column.value, this.#sort.direction)
-      : this.#rows;
-
+  #renderRows(rows) {
     this.#tbody.replaceChildren();
 
     if (rows.length === 0) {
@@ -202,7 +276,9 @@ export default class BaseTable {
       tr.className = 'chess-table__empty';
       const td = document.createElement('td');
       td.colSpan = this.#columns.length;
-      td.textContent = this.#emptyText;
+      td.textContent = this.#isFiltering()
+        ? translate(this.#locale, 'table.noMatches')
+        : this.#emptyText;
       tr.append(td);
       this.#tbody.append(tr);
       return;
@@ -229,9 +305,8 @@ export default class BaseTable {
     }
 
     for (const column of this.#columns) {
-      const value = column.value(row);
       const td = document.createElement('td');
-      td.textContent = column.format ? column.format(value, row) : (value ?? '');
+      td.textContent = cellText(column, row);
       tr.append(td);
     }
     return tr;

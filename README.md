@@ -8,7 +8,7 @@ Der er tre færdige visninger: `GamesTable` (Partier), `EventsTable` (Begivenhed
 ```bash
 npm install
 npm run dev       # starter demo-siden på http://localhost:5173
-npm test          # kører enhedstests for sortRows (node:test)
+npm test          # kører enhedstests (node:test)
 npm run build     # bygger til dist/
 ```
 
@@ -42,12 +42,13 @@ Når en kolonne klikkes, sorteres rækkerne efter den kolonne. Klikker man igen,
 Tomme værdier (`null`, `undefined` og tom tekst) placeres altid sidst.
 
 Med `caption` kan man sætte en overskrift over tabellen: `new GamesTable(container, { caption: 'Partier 2026', rows })`.
+Overskriften ligger uden for det scrollbare område, så den bliver stående øverst sammen med headeren. Den er en almindelig tekst, og den oversættes ikke.
 Alle tre visninger og `BaseTable` understøtter den.
 
 ### Scroll, fast header og footer
 
 Tabellen fylder den højde, containeren har. Giv containeren en højde, så tabellen scroller inde i den.
-Headeren bliver stående øverst, og footeren bliver stående nederst.
+Headeren bliver stående øverst, og footeren bliver stående nederst. Overskriften (`caption`) står over headeren og bliver også stående.
 
 Med `total` vises en footer med fx `20 af 200 hentet`. Antallet hentede rækker tælles ud fra `rows`:
 
@@ -68,6 +69,26 @@ new GamesTable(document.querySelector('#MyTable'), {
 ```
 
 Der hentes ikke flere rækker, mens et kald til `onLoadMore` kører, og ikke, hvis `total` allerede er nået.
+
+### Søgning
+
+Med `searchable: true` vises et søgefelt over tabellen. Rækker vises, hvis hvert ord i søgningen findes i mindst én kolonne. Der skelnes ikke mellem store og små bogstaver, og det er den viste tekst (efter `format`), der søges i.
+Footeren viser så fx `3 af 60 vises`. Uden `onSearch` gælder søgningen kun de rækker, der er hentet.
+
+Hvis tabellen har flere rækker, end der er hentet, kan `onSearch` søge i alle rækker. Callbacket får søgeteksten (trimmet) og returnerer et array med de matchende rækker. Det kaldes, kort efter at brugeren er holdt op med at skrive, og et nyt søgeord gør et ældre svar forældet:
+
+```js
+new GamesTable(document.querySelector('#MyTable'), {
+  rows: første20,
+  total: 200,
+  searchable: true,
+  onSearch: async (query) => søgIAlleRækker(query),
+});
+```
+
+Med `onSearch` vises footeren `12 af 200 vises`, når `total` er sat, og ellers `12 fundet`. Når søgefeltet tømmes, vises de hentede rækker igen. `onLoadMore` hentes ikke, mens et søgeresultat vises.
+
+Søgefeltets bredde er højst 400px som standard. Med `searchMaxWidth` kan man ændre det, fx `searchMaxWidth: 600` (pixels) eller `searchMaxWidth: '50%'`.
 
 ### Sprog
 
