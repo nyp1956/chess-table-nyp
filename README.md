@@ -75,7 +75,7 @@ Der hentes ikke flere rækker, mens et kald til `onLoadMore` kører, og ikke, hv
 Med `searchable: true` vises et søgefelt over tabellen. Rækker vises, hvis hvert ord i søgningen findes i mindst én kolonne. Der skelnes ikke mellem store og små bogstaver, og det er den viste tekst (efter `format`), der søges i.
 Footeren viser så fx `3 af 60 vises`. Uden `onSearch` gælder søgningen kun de rækker, der er hentet.
 
-Hvis tabellen har flere rækker, end der er hentet, kan `onSearch` søge i alle rækker. Callbacket får søgeteksten (trimmet) og returnerer et array med de matchende rækker. Det kaldes, kort efter at brugeren er holdt op med at skrive, og et nyt søgeord gør et ældre svar forældet:
+Hvis tabellen har flere rækker, end der er hentet, kan `onSearch` søge i alle rækker. Callbacket får søgeteksten (trimmet) og returnerer et array med de matchende rækker. Det kaldes, kort efter at brugeren er holdt op med at skrive, og først når søgeteksten er mindst 2 tegn. Visningen skifter først, når svaret er kommet, så den gamle visning står stadig, mens der ventes. Et nyt søgeord gør et ældre svar forældet:
 
 ```js
 new GamesTable(document.querySelector('#MyTable'), {
@@ -90,7 +90,7 @@ Med `onSearch` vises footeren `12 af 200 vises`, når `total` er sat, og ellers 
 
 Søgefeltets bredde er højst 400px som standard. Med `searchMaxWidth` kan man ændre det, fx `searchMaxWidth: 600` (pixels) eller `searchMaxWidth: '50%'`.
 
-Med `onSearch` kaldes callbacket først, når brugeren har holdt op med at skrive i 400 ms. Det kan ændres med `searchDelay`, fx `searchDelay: 600`, hvis serveren er langsom eller der skal gå længere tid, før søgningen sendes.
+Med `onSearch` kaldes callbacket først, når brugeren har holdt op med at skrive i 400 ms, og søgeteksten er mindst 2 tegn. Det kan ændres med `searchDelay`, fx `searchDelay: 600`, hvis serveren er langsom eller der skal gå længere tid, før søgningen sendes. Tømmes søgefeltet, vises de hentede rækker straks.
 
 ### Sprog
 

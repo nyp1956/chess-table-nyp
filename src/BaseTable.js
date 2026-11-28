@@ -4,6 +4,7 @@ import { resolveLocale, translate } from './i18n.js';
 import './table.css';
 
 const DEFAULT_SEARCH_DELAY_MS = 400;
+const MIN_SEARCH_LENGTH = 2;
 
 function normalizeColumn(column) {
   if (!column || typeof column.key !== 'string' || typeof column.label !== 'string') {
@@ -38,6 +39,8 @@ export default class BaseTable {
   #searchMaxWidth;
   #searchDelay;
   #query = '';
+  // Søgningen som visningen viser lige nu. Den følger ikke #query, mens onSearch venter.
+  #appliedQuery = '';
   #results = null;
   #searchToken = 0;
   #searchTimer = null;
@@ -181,27 +184,42 @@ export default class BaseTable {
   }
 
   #isFiltering() {
-    return this.#query.trim() !== '';
+    return this.#appliedQuery.trim() !== '';
   }
 
-  // Viser straks de lokale rækker. Med onSearch erstattes de af resultatet, når det kommer.
+  // Uden onSearch filtreres de hentede rækker straks. Med onSearch skifter visningen først, når resultatet kommer.
   #handleQuery(value) {
     this.#query = value;
-    this.#results = null;
     this.#searchToken++;
     clearTimeout(this.#searchTimer);
-    if (this.#onSearch && this.#isFiltering()) {
-      this.#searchTimer = setTimeout(() => this.#runSearch(), this.#searchDelay);
+
+    if (!this.#onSearch) {
+      this.#appliedQuery = value;
+      this.#renderBody();
+      return;
     }
-    this.#renderBody();
+
+    const query = value.trim();
+    if (query === '') {
+      this.#showResults('', null);
+      return;
+    }
+    if (query.length < MIN_SEARCH_LENGTH) return;
+    this.#searchTimer = setTimeout(() => this.#runSearch(), this.#searchDelay);
   }
 
   async #runSearch() {
     const token = this.#searchToken;
-    const found = await this.#onSearch(this.#query.trim());
+    const query = this.#query.trim();
+    const found = await this.#onSearch(query);
     // Et nyere søgning eller en ændret søgning gør dette resultat forældet.
     if (token !== this.#searchToken) return;
-    this.#results = [...(found ?? [])];
+    this.#showResults(query, [...(found ?? [])]);
+  }
+
+  #showResults(query, results) {
+    this.#appliedQuery = query;
+    this.#results = results;
     this.#renderBody();
   }
 
@@ -223,7 +241,7 @@ export default class BaseTable {
   }
 
   #visibleRows() {
-    const matching = this.#results ?? filterRows(this.#rows, this.#columns, this.#query);
+    const matching = this.#results ?? filterRows(this.#rows, this.#columns, this.#appliedQuery);
     const column = this.#columns.find((item) => item.key === this.#sort.key);
     return column
       ? sortRows(matching, column.value, this.#sort.direction)
