@@ -20,6 +20,13 @@ function normalizeColumn(column) {
   };
 }
 
+function normalizeAction(action) {
+  if (!action || typeof action.label !== 'string' || typeof action.onClick !== 'function') {
+    throw new TypeError('Each action needs a label and an onClick function');
+  }
+  return { label: action.label, onClick: action.onClick };
+}
+
 export default class BaseTable {
   #columns;
   #rows;
@@ -38,9 +45,11 @@ export default class BaseTable {
   #total;
   #onLoadMore;
   #onSearch;
+  #onClear;
   #searchable;
   #searchMaxWidth;
   #searchDelay;
+  #actions;
   #query = '';
   // Søgningen som visningen viser lige nu. Den følger ikke #query, mens onSearch venter.
   #appliedQuery = '';
@@ -66,9 +75,11 @@ export default class BaseTable {
     this.#total = options.total ?? null;
     this.#onLoadMore = options.onLoadMore ?? null;
     this.#onSearch = options.onSearch ?? null;
+    this.#onClear = options.onClear ?? null;
     this.#searchable = options.searchable === true;
     this.#searchMaxWidth = options.searchMaxWidth ?? null;
     this.#searchDelay = options.searchDelay ?? DEFAULT_SEARCH_DELAY_MS;
+    this.#actions = (options.actions ?? []).map(normalizeAction);
     this.#showVersion = options.showVersion === true;
 
     this.element = document.createElement('table');
@@ -100,8 +111,8 @@ export default class BaseTable {
 
     this.#root = document.createElement('div');
     this.#root.className = 'chess-table-root';
-    const search = this.#searchable ? this.#createSearch() : null;
-    this.#root.append(...[this.#caption, search, this.#scroller, this.#footer].filter(Boolean));
+    const toolbar = this.#searchable || this.#actions.length > 0 ? this.#createToolbar() : null;
+    this.#root.append(...[this.#caption, toolbar, this.#scroller, this.#footer].filter(Boolean));
     container.append(this.#root);
     this.#renderBody();
   }
@@ -177,22 +188,38 @@ export default class BaseTable {
     return this.#tbody;
   }
 
-  #createSearch() {
+  #createToolbar() {
     const bar = document.createElement('div');
     bar.className = 'chess-table__search';
 
-    const label = translate(this.#locale, 'table.search');
-    const input = document.createElement('input');
-    input.type = 'search';
-    input.className = 'chess-table__search-input';
-    if (this.#searchMaxWidth != null) {
-      input.style.maxWidth = typeof this.#searchMaxWidth === 'number' ? `${this.#searchMaxWidth}px` : this.#searchMaxWidth;
+    if (this.#searchable) {
+      const label = translate(this.#locale, 'table.search');
+      const input = document.createElement('input');
+      input.type = 'search';
+      input.className = 'chess-table__search-input';
+      if (this.#searchMaxWidth != null) {
+        input.style.maxWidth = typeof this.#searchMaxWidth === 'number' ? `${this.#searchMaxWidth}px` : this.#searchMaxWidth;
+      }
+      input.placeholder = label;
+      input.setAttribute('aria-label', label);
+      input.addEventListener('input', () => this.#handleQuery(input.value));
+      bar.append(input);
     }
-    input.placeholder = label;
-    input.setAttribute('aria-label', label);
-    input.addEventListener('input', () => this.#handleQuery(input.value));
 
-    bar.append(input);
+    if (this.#actions.length > 0) {
+      const group = document.createElement('div');
+      group.className = 'chess-table__actions';
+      for (const action of this.#actions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'chess-table__action';
+        button.textContent = action.label;
+        button.addEventListener('click', () => action.onClick(this));
+        group.append(button);
+      }
+      bar.append(group);
+    }
+
     return bar;
   }
 
@@ -215,6 +242,7 @@ export default class BaseTable {
     const query = value.trim();
     if (query === '') {
       this.#showResults('', null);
+      this.#onClear?.();
       return;
     }
     if (query.length < MIN_SEARCH_LENGTH) return;

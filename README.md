@@ -88,11 +88,25 @@ new GamesTable(document.querySelector('#MyTable'), {
 });
 ```
 
-Med `onSearch` vises footeren `12 af 200 vises`, når `total` er sat, og ellers `12 fundet`. Når søgefeltet tømmes, vises de hentede rækker igen. Mens et søgeresultat vises, hentes flere resultater på samme måde: `onLoadMore` kaldes med `query` (søgeteksten) og `offset` (antal viste resultater), og det returnerede array føjes til resultaterne. Et tomt array betyder, at søgningen er færdig. Et svar, der kommer efter at søgningen er ændret, bliver ignoreret.
+Med `onSearch` vises footeren `12 af 200 vises`, når `total` er sat, og ellers `12 fundet`. Når søgefeltet tømmes, vises de hentede rækker igen, og `onClear` kaldes (uden argumenter), så man kan nulstille `total`, fx med `table.setTotal(200)`. Mens et søgeresultat vises, hentes flere resultater på samme måde: `onLoadMore` kaldes med `query` (søgeteksten) og `offset` (antal viste resultater), og det returnerede array føjes til resultaterne. Et tomt array betyder, at søgningen er færdig. Et svar, der kommer efter at søgningen er ændret, bliver ignoreret.
 
 Søgefeltets bredde er højst 400px som standard. Med `searchMaxWidth` kan man ændre det, fx `searchMaxWidth: 600` (pixels) eller `searchMaxWidth: '50%'`.
 
 Med `onSearch` kaldes callbacket først, når brugeren har holdt op med at skrive i 400 ms, og søgeteksten er mindst 2 tegn. Det kan ændres med `searchDelay`, fx `searchDelay: 600`, hvis serveren er langsom eller der skal gå længere tid, før søgningen sendes. Tømmes søgefeltet, vises de hentede rækker straks.
+
+### Knapper
+
+Med `actions` kan man tilføje knapper i samme række som søgefeltet, til højre. Rækken vises også uden `searchable`, når der er knapper. Hver knap har en `label`, som vises som den er skrevet (den oversættes ikke), og en `onClick`. Den kaldes med tabellen, så knappen kan fx hente og vise rækker:
+
+```js
+new GamesTable(document.querySelector('#MyTable'), {
+  rows,
+  searchable: true,
+  actions: [
+    { label: 'Filtrer 2026', onClick: (table) => table.setRows(rows.filter((r) => r.date.startsWith('2026'))) },
+  ],
+});
+```
 
 ### Sprog
 

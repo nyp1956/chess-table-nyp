@@ -69,9 +69,35 @@
 }
 
 .chess-table__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex: none;
   padding: 8px 10px;
   background: #f4f1e9;
+}
+
+.chess-table__actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  margin-left: auto;
+}
+
+.chess-table__action {
+  padding: 6px 10px;
+  font: inherit;
+  white-space: nowrap;
+  color: #17211f;
+  background: #fff;
+  border: 1px solid rgba(23, 33, 31, 0.3);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.chess-table__action:focus-visible {
+  outline: 2px solid #9a5a20;
+  outline-offset: 1px;
 }
 
 .chess-table__search-input {
