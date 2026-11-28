@@ -49,6 +49,7 @@ export default class BaseTable {
   #searchTimer = null;
   #loading = false;
   #exhausted = false;
+  #searchExhausted = false;
 
   constructor(container, options = {}) {
     if (!(container instanceof HTMLElement)) {
@@ -232,6 +233,7 @@ export default class BaseTable {
   #showResults(query, results) {
     this.#appliedQuery = query;
     this.#results = results;
+    this.#searchExhausted = false;
     this.#renderBody();
   }
 
@@ -278,21 +280,39 @@ export default class BaseTable {
   }
 
   async #maybeLoadMore() {
-    const hasMore = !this.#exhausted && (this.#total === null || this.#rows.length < this.#total);
-    // Søgeresultater fra onSearch vises i stedet for de hentede rækker, så de skal ikke hentes mere.
-    if (!this.#onLoadMore || this.#loading || !hasMore || this.#results !== null) return;
+    if (!this.#onLoadMore || this.#loading) return;
+
+    const searching = this.#results !== null;
+    const hasMore = searching
+      ? !this.#searchExhausted
+      : !this.#exhausted && (this.#total === null || this.#rows.length < this.#total);
+    if (!hasMore) return;
 
     // A hidden table has no height, so wait until it is shown and scrolled.
     const { scrollTop, clientHeight, scrollHeight } = this.#scroller;
     if (clientHeight === 0 || scrollHeight - scrollTop - clientHeight > 100) return;
 
+    // Med et søgeresultat får onLoadMore søgeteksten og antal allerede viste resultater.
+    const results = this.#results;
+    const query = searching ? this.#appliedQuery : '';
+    const offset = searching ? results.length : this.#rows.length;
+
     this.#loading = true;
     try {
-      const more = await this.#onLoadMore();
-      if (more?.length) {
-        this.#rows.push(...more);
-      } else {
-        this.#exhausted = true;
+      const more = await this.#onLoadMore({ query, offset });
+      if (!searching) {
+        if (more?.length) {
+          this.#rows.push(...more);
+        } else {
+          this.#exhausted = true;
+        }
+      } else if (this.#results === results) {
+        // Hvis søgningen er ændret imens, hører svaret ikke til den nye visning.
+        if (more?.length) {
+          results.push(...more);
+        } else {
+          this.#searchExhausted = true;
+        }
       }
     } finally {
       this.#loading = false;

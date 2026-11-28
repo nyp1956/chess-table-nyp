@@ -1,7 +1,7 @@
 # chess-table-nyp
 
 En objektorienteret tabel i JavaScript med sortering. Tabellen er et almindeligt DOM-element og kan bruges uden framework.
-Der er tre færdige visninger: `GamesTable` (Partier), `EventsTable` (Begivenheder) og `PlayersTable` (Spillere).
+Der er tre færdige visninger: `GamesTable` (Partier), `EventsTable` (Begivenheder) og `PlayersTable` (Spillere). De er primært demo-visninger af `BaseTable`, som er den generelle tabel, man bør bygge videre på.
 
 ## Getting started
 
@@ -60,17 +60,17 @@ table.appendRows(næste20);  // tilføjer rækker til tabellen
 
 Med `showVersion: true` vises versionen fra `package.json` højre i footeren, fx `v0.1.4`. Den vises kun, når footeren vises.
 
-Med `onLoadMore` hentes flere rækker, når brugeren scroller tæt på bunden. Callbacket skal returnere et array med nye rækker, og et tomt array betyder, at der ikke er flere:
+Med `onLoadMore` hentes flere rækker, når brugeren scroller tæt på bunden. Callbacket får et objekt med `query` og `offset` og skal returnere et array med nye rækker. Et tomt array betyder, at der ikke er flere. Uden en aktiv søgning er `query` tom, og `offset` er antal hentede rækker:
 
 ```js
 new GamesTable(document.querySelector('#MyTable'), {
   rows: første20,
   total: 200,
-  onLoadMore: async () => hentNæste20Rækker(),
+  onLoadMore: async ({ query, offset }) => hentNæste20Rækker(offset),
 });
 ```
 
-Der hentes ikke flere rækker, mens et kald til `onLoadMore` kører, og ikke, hvis `total` allerede er nået.
+Der hentes ikke flere rækker, mens et kald til `onLoadMore` kører, og ikke, hvis `total` allerede er nået. `total` gælder de hentede rækker, ikke søgeresultater.
 
 ### Søgning
 
@@ -88,7 +88,7 @@ new GamesTable(document.querySelector('#MyTable'), {
 });
 ```
 
-Med `onSearch` vises footeren `12 af 200 vises`, når `total` er sat, og ellers `12 fundet`. Når søgefeltet tømmes, vises de hentede rækker igen. `onLoadMore` hentes ikke, mens et søgeresultat vises.
+Med `onSearch` vises footeren `12 af 200 vises`, når `total` er sat, og ellers `12 fundet`. Når søgefeltet tømmes, vises de hentede rækker igen. Mens et søgeresultat vises, hentes flere resultater på samme måde: `onLoadMore` kaldes med `query` (søgeteksten) og `offset` (antal viste resultater), og det returnerede array føjes til resultaterne. Et tomt array betyder, at søgningen er færdig. Et svar, der kommer efter at søgningen er ændret, bliver ignoreret.
 
 Søgefeltets bredde er højst 400px som standard. Med `searchMaxWidth` kan man ændre det, fx `searchMaxWidth: 600` (pixels) eller `searchMaxWidth: '50%'`.
 
