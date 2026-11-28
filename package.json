@@ -1,6 +1,6 @@
 {
   "name": "chess-table-nyp",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": true,
   "type": "module",
   "description": "Objektorienteret tabel i JavaScript med sortering, til partier, begivenheder og spillere",
