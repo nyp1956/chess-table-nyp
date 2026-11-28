@@ -95,6 +95,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+  background: #e8e5dc;
 }
 
 .chess-table-footer {
