@@ -58,6 +58,8 @@ table.setTotal(250);        // opdaterer det samlede antal
 table.appendRows(næste20);  // tilføjer rækker til tabellen
 ```
 
+Med `showVersion: true` vises versionen fra `package.json` højre i footeren, fx `v0.1.4`. Den vises kun, når footeren vises.
+
 Med `onLoadMore` hentes flere rækker, når brugeren scroller tæt på bunden. Callbacket skal returnere et array med nye rækker, og et tomt array betyder, at der ikke er flere:
 
 ```js

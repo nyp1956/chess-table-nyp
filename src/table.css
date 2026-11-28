@@ -99,11 +99,23 @@
 
 .chess-table-footer {
   flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
   padding: 8px 10px;
   font-size: 0.9rem;
   color: #68716d;
   background: #e8e5dc;
   border-top: 1px solid rgba(23, 33, 31, 0.16);
+}
+
+.chess-table-footer[hidden] {
+  display: none;
+}
+
+.chess-table-footer__version {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .chess-table__empty td {

@@ -1,6 +1,7 @@
 import { sortRows } from './sortRows.js';
 import { cellText, filterRows } from './searchRows.js';
 import { resolveLocale, translate } from './i18n.js';
+import { version } from '../package.json';
 import './table.css';
 
 const DEFAULT_SEARCH_DELAY_MS = 400;
@@ -32,6 +33,8 @@ export default class BaseTable {
   #scroller;
   #caption;
   #footer;
+  #footerText;
+  #showVersion;
   #total;
   #onLoadMore;
   #onSearch;
@@ -65,6 +68,7 @@ export default class BaseTable {
     this.#searchable = options.searchable === true;
     this.#searchMaxWidth = options.searchMaxWidth ?? null;
     this.#searchDelay = options.searchDelay ?? DEFAULT_SEARCH_DELAY_MS;
+    this.#showVersion = options.showVersion === true;
 
     this.element = document.createElement('table');
     this.element.className = 'chess-table';
@@ -84,6 +88,14 @@ export default class BaseTable {
 
     this.#footer = document.createElement('div');
     this.#footer.className = 'chess-table-footer';
+    this.#footerText = document.createElement('span');
+    this.#footer.append(this.#footerText);
+    if (this.#showVersion) {
+      const versionText = document.createElement('span');
+      versionText.className = 'chess-table-footer__version';
+      versionText.textContent = `v${version}`;
+      this.#footer.append(versionText);
+    }
 
     this.#root = document.createElement('div');
     this.#root.className = 'chess-table-root';
@@ -253,13 +265,13 @@ export default class BaseTable {
     this.#footer.hidden = !showFooter;
     const loaded = this.#rows.length;
     if (this.#isFiltering() && this.#results !== null) {
-      this.#footer.textContent = this.#total === null
+      this.#footerText.textContent = this.#total === null
         ? translate(this.#locale, 'table.footer.found', { shown })
         : translate(this.#locale, 'table.footer.matches', { shown, loaded: this.#total });
     } else if (this.#isFiltering()) {
-      this.#footer.textContent = translate(this.#locale, 'table.footer.matches', { shown, loaded });
+      this.#footerText.textContent = translate(this.#locale, 'table.footer.matches', { shown, loaded });
     } else {
-      this.#footer.textContent = this.#total === null
+      this.#footerText.textContent = this.#total === null
         ? translate(this.#locale, 'table.footer.loaded', { loaded })
         : translate(this.#locale, 'table.footer.total', { loaded, total: this.#total });
     }
