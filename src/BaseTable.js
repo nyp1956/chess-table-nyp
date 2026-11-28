@@ -1,7 +1,7 @@
 import { sortRows } from './sortRows.js';
 import { cellText, filterRows } from './searchRows.js';
 import { resolveLocale, translate } from './i18n.js';
-import { version } from '../package.json';
+import pkg from '../package.json';
 import './table.css';
 
 const DEFAULT_SEARCH_DELAY_MS = 400;
@@ -93,7 +93,7 @@ export default class BaseTable {
     if (this.#showVersion) {
       const versionText = document.createElement('span');
       versionText.className = 'chess-table-footer__version';
-      versionText.textContent = `v${version}`;
+      versionText.textContent = `v${pkg.version}`;
       this.#footer.append(versionText);
     }
 
