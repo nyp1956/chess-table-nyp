@@ -13,7 +13,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "release:patch": "npm version patch -m \"chore: release %s\" && git push --follow-tags",
+    "release:minor": "npm version minor -m \"chore: release %s\" && git push --follow-tags",
+    "release:major": "npm version major -m \"chore: release %s\" && git push --follow-tags"
   },
   "devDependencies": {
     "vite": "^8.3.8"
